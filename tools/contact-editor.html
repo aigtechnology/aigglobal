@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIG | Contact editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#0b2743;font:16px/1.5 Arial,sans-serif}main{max-width:1130px;margin:auto;padding:36px 5%}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}img{width:212px}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em;margin:0}p{color:#445d73;white-space:pre-line}form{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:start}fieldset,article{border:1px solid #d8e4ee;background:white;padding:22px;border-radius:14px;margin:0 0 18px;min-width:0}legend,h3{font-size:20px;font-weight:bold;margin:0}label{display:block;margin:12px 0 4px;font-weight:bold;font-size:14px}input,textarea,button{font:inherit;padding:10px 13px;border-radius:8px;border:1px solid #bdcddd;width:100%;color:inherit;background:white}textarea{resize:vertical}aside{position:sticky;top:20px}aside,section{min-width:0;overflow-wrap:anywhere}a{display:block;color:#0463a4;margin:7px 0}button{cursor:pointer;font-weight:bold;margin:4px 0}button[type=submit]{background:#075590;color:white;border:0;padding:14px}button:hover{filter:brightness(.93)}small{color:#006aa1;font-weight:bold;letter-spacing:.14em}#status{font-weight:bold;color:#006b55}#status.error{color:#a12917}@media(max-width:730px){form{display:block}main{padding:22px 5%}aside{position:static}}
+</style></head><body><main><header><h1>Contact details</h1><img src="../website/assets/aig-corporate-logo.webp" alt="AIG"></header>
+<p>Edit the details below. Leave optional fields blank to hide them. This editor runs locally.</p>
+<form id="editor"><section id="fields"></section><aside><small>LIVE PREVIEW</small><div id="preview"></div>
+<button type="submit">Download contact-data.js</button><button type="button" id="load">Load existing contact-data.js</button><input hidden type="file" id="file" accept=".js">
+<p role="status" id="status"></p>
+<p>Replace <b>website/assets/contact-data.js</b> with your download. Keep the filename unchanged. Refresh the website to see updates. Only the website folder goes on the server.</p>
+</aside></form></main>
+<script src="../website/assets/contact-data.js"></script><script src="../website/assets/contact.js"></script>
+<script>
+const ui=window.AIGContactUI,by=id=>document.getElementById(id);
+const names={title:'Heading',note:'Short description',email:'Email address',phone:'Phone number',address:'Office address',website:'Website URL'};
+const controls={};
+for(const [id,label] of [['corporate','Corporate'],['care','AIG Care']]){
+ const fieldset=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=label;fieldset.append(legend);controls[id]={};
+ for(const k of ui.fields){
+  const lbl=document.createElement('label'),el=document.createElement(['note','address'].includes(k)?'textarea':'input');
+  lbl.htmlFor=el.id=id+'-'+k;lbl.textContent=names[k];el.required=k==='title';
+  if(['email','phone','website'].includes(k))el.type=({email:'email',phone:'tel',website:'url'})[k];
+  if(k==='website')el.placeholder='https://';
+  controls[id][k]=el;fieldset.append(lbl,el);
+ }
+ by('fields').append(fieldset);
+}
+function message(t,error=false){by('status').textContent=t;by('status').className=error?'error':''}
+function refresh(){
+ try{
+ const data={};for(const id in controls)data[id]=Object.fromEntries(ui.fields.map(k=>[k,controls[id][k].value]));
+ const rows=ui.render(by('preview'),data);message('');return rows
+ }catch(e){message(e.message,true)}
+}
+function fill(data){
+ const rows=ui.normalize(data);
+ for(const id in controls)for(const k of ui.fields)controls[id][k].value=rows[id][k];
+ refresh()
+}
+by('editor').oninput=refresh;
+by('editor').onsubmit=e=>{
+ e.preventDefault();const rows=refresh();if(!rows)return;
+ const text='window.AIG_CONTACTS = '+JSON.stringify(rows,null,2)+';\n';
+ const a=document.createElement('a');a.download='contact-data.js';a.href=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ message('Download requested. Replace the data file to apply your changes.')
+};
+by('load').onclick=()=>by('file').click();
+by('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const text=await f.text();fill(JSON.parse(text.trim().replace(/^window\.AIG_CONTACTS\s*=\s*/,'').replace(/;$/,'')));message('Contact details loaded.')}
+ catch{message('Select a valid contact-data.js file.',true)}e.target.value=''
+};
+fill(window.AIG_CONTACTS);
+</script></body></html>
