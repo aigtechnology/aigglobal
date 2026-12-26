@@ -1,3 +1,4 @@
+import {renderPartners} from "./partners.js";
 import {connect,message} from "../assets/firebase-client.js";
 import {draw} from "./qr.js";
 const $=id=>document.getElementById(id);
@@ -12,6 +13,7 @@ function status(text,kind=""){
 function reset(){
  version++;active="";cert.hidden=actions.hidden=true;
  $("signature").removeAttribute("src");
+ renderPartners(cert.querySelector(".award"));
  $("qr").width=1;
  $("verify").disabled=false;
  status("");
@@ -53,7 +55,8 @@ async function verify(value,print=false){
   $("issue-date").textContent=fmt(result.issuedDate);
   $("credential-id").textContent=result.serialNumber;
   $("signature").src=result.signature;
-  await Promise.all([$("brand").decode(),$("signature").decode(),draw($("qr"),official(code)),document.fonts.ready]);
+  const marks=renderPartners(cert.querySelector(".award"),result.branding);
+  await Promise.all([...marks.map(el=>el.querySelector("img").decode()),$("brand").decode(),$("signature").decode(),draw($("qr"),official(code)),document.fonts.ready]);
   if(current!==version)return;
   active=code;last=Date.now();
   setTimeout(()=>{if(current===version&&active){reset();status("Verification expired. Reload to check the current status.")}},300000);field.value="";
