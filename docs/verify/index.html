@@ -1,6 +1,50 @@
-<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Certificate verification | AIG Global</title><link rel="stylesheet" href="../assets/portal.css"><link rel="icon" type="image/webp" href="/assets/aig-corporate-logo.webp"></head><body>
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Certificate verification | AIG Global</title>
+<link rel="stylesheet" href="../assets/portal.css">
+<link rel="stylesheet" href="certificate.css">
+<link rel="icon" type="image/webp" href="/assets/aig-corporate-logo.webp">
+</head>
+<body>
 <header class="topbar"><a href="../"><img src="../assets/aig-corporate-logo.webp" alt="AIG Global"></a><nav><a href="../">Corporate home</a><a href="../internships/">Internships</a></nav></header>
-<main class="page narrow"><div class="intro"><p class="eyebrow">Digital credentials</p><h1>Verify a certificate.</h1><p>Enter the unique code printed on an AIG internship certificate to check its authenticity and view approved details.</p></div>
-<section class="card"><form id="verify-form" class="verify-search"><label class="field">Certificate code<input name="code" id="code" required maxlength="40" placeholder="AIG-XXXXXXXXXXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false"></label><button class="btn" id="verify" type="submit">Verify certificate</button></form><div class="status" id="status" role="status" aria-live="polite"></div>
-<div id="certificate" class="certificate" hidden><img src="../assets/aig-corporate-logo.webp" alt="AIG Global"><div class="valid-state">✓ VERIFIED · VALID</div><h2>Certificate of Internship</h2><p>This is to certify that</p><p id="recipient" class="recipient"></p><p>has completed the internship programme</p><p id="program" class="program"></p><div class="dates"><p id="duration"></p><p id="issue-date"></p><p class="credential-id" id="credential-id"></p><p class="muted">Digitally issued by Advanced Innovative Global Technologies Private Limited. Verify using the certificate code on the official AIG website.</p></div></div><div class="row verify-actions" id="verify-actions" hidden style="margin-top:20px"><button class="btn secondary" id="print" type="button">Print / Save as PDF</button><button class="btn secondary" id="copy" type="button">Copy verification link</button></div></section>
-<p class="muted" style="margin-top:18px">Only approved credential information is displayed. A revoked or unrecognized code is not a valid certificate.</p></main><footer class="footer">Advanced Innovative Global Technologies Private Limited · <a href="../privacy/">Privacy</a></footer><script type="module" src="verify.js"></script></body></html>
+<main class="page verification">
+<div class="intro"><p class="eyebrow">Digital credentials</p><h1>Verify a certificate.</h1>
+<p>Scan the certificate QR code or enter the secure code from your verification link. A certificate number alone cannot verify a record.</p></div>
+<section class="card lookup">
+<form id="verify-form" class="verify-search">
+<label class="field">Secure verification code<input id="code" name="code" required maxlength="160" placeholder="AIG-XXXXXXXXXXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false"></label>
+<button class="btn" id="verify" type="submit">Verify certificate</button>
+</form>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div id="verify-actions" hidden><button class="btn" id="print" type="button">Print / Save as PDF</button> <button class="btn secondary" id="copy" type="button">Copy verification link</button></div>
+</section>
+<div id="certificate" hidden>
+<article class="award">
+<div class="edge"></div>
+<div class="mast"><img id="brand" src="../assets/aig-corporate-logo.webp" alt="AIG Global">
+<div class="registration"><div><small>Certificate No.</small><b id="credential-id"></b></div><div><small>Issued on</small><b id="issue-date"></b></div></div></div>
+<div class="award-content">
+<div class="ornament"><i></i></div>
+<h2>Certificate of Internship</h2>
+<p>This is to certify that</p>
+<strong id="recipient"></strong>
+<p>successfully completed the internship programme in</p>
+<strong id="program"></strong>
+<p id="duration"></p>
+</div>
+<div class="endorsement">
+<div class="qr"><canvas id="qr" aria-label="Scan to check the live certificate status"></canvas><span>Verify authenticity at aigglobal.in/verify</span></div>
+<div class="sign"><img id="signature" alt="Authorized signature"><b>Rajan Chauhan</b><span>Manager</span></div>
+</div>
+<div class="issuer">Advanced Innovative Global Technologies Private Limited</div>
+</article>
+</div>
+</main>
+<footer class="footer">Advanced Innovative Global Technologies Private Limited · <a href="../privacy/">Privacy</a></footer>
+<script type="module" src="verify.js"></script>
+</body></html>
