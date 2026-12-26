@@ -211,7 +211,7 @@ setMode();
 // Data-driven leadership profiles. No invented faces or employee details.
 const data=window.AIG_LEADERSHIP||{directors:[],team:[]};
 const placeholder='<div class="profile-placeholder"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="23" r="13"/><path d="M12 61v-4c0-13 11-22 24-22s24 9 24 22v4"/><path d="M12 61h48"/></svg><span>Photo to be added</span></div>';
-function allowedPhoto(src){return typeof src==="string"&&(/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i.test(src)||/^(?:\.\/)?assets\/team\/[a-z0-9_./ -]+\.(?:png|jpe?g|webp)$/i.test(src))&&!src.includes("..")}
+function allowedPhoto(src){if(typeof src==="string"&&/^https:\/\/res\.cloudinary\.com\/[a-zA-Z0-9_-]+\/image\/upload\//.test(src))return true;return typeof src==="string"&&(/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i.test(src)||/^(?:\.\/)?assets\/team\/[a-z0-9_./ -]+\.(?:png|jpe?g|webp)$/i.test(src))&&!src.includes("..")}
 function createProfile(record){
  const item=document.createElement("article");item.className="profile";
  const photo=document.createElement("div");photo.className="profile-photo";const name=record.name||"Name to be added";
@@ -225,6 +225,7 @@ function createProfile(record){
 const profileObserver="IntersectionObserver" in window&&!reduced.matches?new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("in-view");profileObserver.unobserve(entry.target)}})},{threshold:.12,rootMargin:"0px 0px 24px 0px"}):null;
 function renderProfiles(id,list){
  const container=q("#"+id);
+ Array.from(container.children).forEach(card=>profileObserver?.unobserve(card));container.replaceChildren();
  if(!(Array.isArray(list)&&list.length)){const p=document.createElement("p");p.className="profile-empty";p.textContent="Profiles will be added soon.";container.append(p);return}
  list.forEach((record,i)=>{
   const card=createProfile(record);container.append(card);
@@ -251,6 +252,16 @@ const index=[
  {name:"Careers",id:"careers",desc:"People, collaboration and opportunities"},
  {name:"Contact us",id:"contact",desc:"Corporate and AIG Care business enquiries"}
 ];
+window.AIGRenderPeople=function(people){
+ data.directors=people.filter(p=>p.type==="director");
+ data.team=people.filter(p=>p.type==="employee");
+ const interns=people.filter(p=>p.type==="intern");const internBlock=q("#interns");if(internBlock){internBlock.hidden=!interns.length;renderProfiles("intern-profiles",interns)}
+ renderProfiles("directors",data.directors);renderProfiles("team-profiles",data.team);
+ const a=index.find(x=>x.id==="leadership"),b=index.find(x=>x.id==="team");
+ if(a)a.desc="Leadership "+data.directors.map(x=>x.name+" "+x.role).join(" ");
+ if(b)b.desc="Technology, operations and team "+data.team.map(x=>x.name+" "+x.role).join(" ");
+ invalidate();
+};
 function updateSearch(){
  const words=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);results.replaceChildren();
  const matches=index.filter(item=>words.every(t=>(item.name+" "+item.desc).toLowerCase().includes(t)));

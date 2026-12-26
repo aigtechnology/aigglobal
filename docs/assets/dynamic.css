@@ -1,0 +1,22 @@
+.opportunities-panel{background:#f7fafc}
+.opportunities-panel .container{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(25px,5vw,80px);align-items:center}
+.opportunities-panel h2{font-size:clamp(2.3rem,4vw,4rem)}
+.opportunities-panel .lead{margin-top:18px}
+.opportunity-actions{display:grid;gap:12px}
+.opportunity-link{display:flex;flex-direction:column;gap:4px;border:1px solid #d2e0ed;padding:20px 22px;background:white;border-radius:8px;color:#163b60;transition:transform .3s,border-color .3s}
+.opportunity-link strong{font-size:1.15rem}
+.opportunity-link span{font-size:.92rem;color:#536c84}
+.opportunity-link:hover{transform:translateX(4px);border-color:#2781c6}
+.footer-extra{display:flex;gap:18px;flex-wrap:wrap}
+.cms-media{position:absolute!important;width:100%!important;height:100%!important;inset:0;object-fit:cover;pointer-events:none;display:block}
+.hero>.cms-media{z-index:-1;opacity:.51}
+.hero.cms-media-active .hero-orbit{opacity:.36}
+.image-frame{position:relative}
+.image-frame>.cms-media{z-index:1}
+.scene-photo>.cms-media{z-index:1}
+.story-future>.cms-media{z-index:-2;opacity:.45}
+.story-future.cms-media-active .future-grid{opacity:.35}
+.business-brand>.cms-media{z-index:-1;opacity:.43}
+.business-brand.cms-media-active .business-logo{filter:drop-shadow(0 1px 13px #fff)}
+@media(max-width:650px){.opportunities-panel .container{grid-template-columns:1fr}.footer-extra{gap:10px 16px}}
+@media(prefers-reduced-motion:reduce){.opportunity-link{transition:none}}
